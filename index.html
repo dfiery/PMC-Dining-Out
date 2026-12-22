@@ -116,7 +116,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;min-height:32px
 <script>
 {
 /* ===== TEACHER SETTINGS: change these numbers and the hints and grading follow. ===== */
-const TAX = 4.25;          // meals tax, percent
+const TAX = 8.5;           // meals tax, percent
 const TIP = 20;            // tip, percent of the pre-tax subtotal
 const CHECKS_BEFORE_REVEAL = 4; // after this many checks, a stuck student may see answers (for no points)
 const MENU = {             // keep every price different, so wrong-row mistakes can be spotted
@@ -125,7 +125,7 @@ const MENU = {             // keep every price different, so wrong-row mistakes 
   d:{one:'dessert',name:'Desserts',items:[['Oreo Cookie Sundae',8.95],['Apple Caramel Pie',8.45],['Turtle Brownie',9.25],['Strawberry Milkshake',7.65]]}
 };
 /* ===== END SETTINGS ===== */
-const KEY='dining-out-v1', $=i=>document.getElementById(i), C=['a','e','d'], P=['me','fr'], OWN={me:'Your',fr:"Friend's",c:'Combined'};
+const KEY='dining-out-v2', $=i=>document.getElementById(i), C=['a','e','d'], P=['me','fr'], OWN={me:'Your',fr:"Friend's",c:'Combined'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=c=>(c/100).toFixed(2), cents=x=>Math.round(x*100+1e-7), price=(c,i)=>cents(MENU[c].items[i][1]);
 const pct=(c,p)=>Math.floor((c*Math.round(p*100)+5000)/10000);
@@ -220,7 +220,7 @@ const money=(id,label)=>`<span class="money"><input id="${id}" data-f inputmode=
 const msg=id=>`<div class="msg" id="m-${id}"></div>`;
 const line=(id,p,c)=>`<div class="line"><span id="i-${id}"></span>${money(id,F[id].label+' price')}${msg(id)}</div>`;
 const work=(id)=>`<div class="calc1"><label for="w-${id}">${F[id].label}: show your work</label><textarea id="w-${id}" data-w="${id}" placeholder="Type it here, or use Add to my work on the calculator" spellcheck="false"></textarea><div class="msg" id="n-${id}"></div><div class="ans"><b>${F[id].label}</b>${money(id,F[id].label)}${msg(id)}</div></div>`;
-const EX=5000,et=pct(EX,TAX),ep=pct(EX,TIP);
+const EX=4250,et=pct(EX,TAX),ep=pct(EX,TIP);
 const HELP={
  tax:`Example with a $${fmt(EX)} subtotal: ${TAX}% ÷ 100 = ${+(TAX/100).toFixed(6)}. Then ${fmt(EX)} × ${+(TAX/100).toFixed(6)} = ${+(EX*TAX/10000).toFixed(6)}, which rounds to $${fmt(et)}.`,
  tip:`Example with a $${fmt(EX)} subtotal: ${TIP}% ÷ 100 = ${+(TIP/100).toFixed(4)}. Then ${fmt(EX)} × ${+(TIP/100).toFixed(4)} = $${fmt(ep)}. Leave the tax out of this step.`,
