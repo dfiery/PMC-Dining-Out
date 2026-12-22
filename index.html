@@ -79,6 +79,8 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;min-height:32px
 @media(max-width:1039px){main{padding-bottom:80px}#panel{position:fixed;right:12px;bottom:72px;width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;z-index:5;box-shadow:0 6px 28px #0008}#panel:not(.open){display:none}}
 @media(max-width:560px){nav a{font-size:0}nav a::before{content:attr(data-n);font-size:15px}header .wrap{grid-template-columns:minmax(0,1fr) 105px}}
 #report{padding:32px 0}
+.turnin{background:var(--teal);color:var(--tealink);padding:18px 20px;margin:18px 0 24px}.turnin ol{margin:8px 0;padding-left:24px}.turnin li{padding:2px 0}
+.who .msg{background:var(--paper);padding:8px 12px;font-weight:600}
 .score{font-size:52px;font-weight:700;line-height:1.1}
 .rep{width:100%;border-collapse:collapse;margin:14px 0}.rep td,.rep th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.rep td:last-child,.rep th:last-child{text-align:right;padding-right:0;white-space:nowrap}
 .rep i{display:block;color:var(--soft);font-size:14px;white-space:pre-wrap}
@@ -88,8 +90,8 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;min-height:32px
 <body>
 <header><div class="wrap">
 <div><h1>Dining out</h1>
-<p>You and a friend are going out to eat. Order for each of you, work out each bill, then see what happens when you put it all on one check.</p>
-<div class="who"><label>Your name<input id="name" autocomplete="off"></label><label>Class or period<input id="period" autocomplete="off"></label></div></div>
+<p>You and a friend are going out to eat. Order for each of you, work out each bill, then see what happens when you put it all on one check. When you finish, save your results as a PDF and turn it in on Google Classroom.</p>
+<div class="who"><label>Your name<input id="name" autocomplete="off"></label><label>Class or period<input id="period" autocomplete="off"></label><div class="msg" id="nameMsg" role="status" style="flex-basis:100%"></div></div></div>
 <svg viewBox="0 0 300 220" aria-hidden="true">
 <ellipse cx="108" cy="206" rx="106" ry="12" fill="#fff"/><path d="M2 206a106 12 0 0 0 212 0a106 17 0 0 1-212 0" fill="#b9ccca"/>
 <path d="M28 112C30 60 70 44 108 44s78 16 80 68z" fill="#e79a45"/><path d="M150 52c24 10 37 30 38 60h-26c2-26-2-44-12-60z" fill="#c97a2b"/>
@@ -125,6 +127,7 @@ const MENU = {             // keep every price different, so wrong-row mistakes 
   d:{one:'dessert',name:'Desserts',items:[['Oreo Cookie Sundae',8.95],['Apple Caramel Pie',8.45],['Turtle Brownie',9.25],['Strawberry Milkshake',7.65]]}
 };
 /* ===== END SETTINGS ===== */
+const NOPRINT=/claude/.test(location.hostname); // claude.ai links block printing; any normal website allows it
 const KEY='dining-out-v2', $=i=>document.getElementById(i), C=['a','e','d'], P=['me','fr'], OWN={me:'Your',fr:"Friend's",c:'Combined'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=c=>(c/100).toFixed(2), cents=x=>Math.round(x*100+1e-7), price=(c,i)=>cents(MENU[c].items[i][1]);
@@ -272,10 +275,13 @@ const total=()=>[0,1,2,3,4].reduce((t,n)=>t+pts(n),0), firstPts=()=>Object.value
 const shown=(f)=>f.kind=='cmp'?(CMP[S.v.cmp]||'').replace(/ (as|than)$/,''):'$'+(S.v[f.id]||'');
 function report(){const r=$('report');r.hidden=S.sec<5;if(S.sec<5)return;
   r.innerHTML=`<h2>Your results</h2><p><b>${esc(S.name||'No name entered')}</b>${S.period?', '+esc(S.period):''}<br>Finished ${esc(S.done)}</p><div class="score">${total()} / ${MAX}</div><p>${firstPts()} of ${MAX} points were right on the first check. Checks used in each section: ${S.n.join(', ')}.</p>
-  <div class="act noprint" style="margin:0 0 12px"><button class="go" id="print">Print or save as PDF</button><button id="copy">Copy results</button><span id="cmsg" role="status"></span></div>
+  <div class="turnin noprint"><h3>You are not done yet: turn in your work</h3>${NOPRINT?`<p>This preview link cannot make a PDF. Take a screenshot of your results, attach it to the assignment in Google Classroom, and click <b>Turn in</b>.</p>`:`<ol><li>Click <b>Print or save as PDF</b> below.</li><li>In the print window, set the destination to <b>Save as PDF</b>, then click <b>Save</b>.</li><li>Open this assignment in Google Classroom. Under <b>Your work</b>, click <b>Add or create</b>, then <b>File</b>, and choose your PDF.</li><li>Click <b>Turn in</b> to submit it.</li></ol>`}
+  <div class="act" style="margin:12px 0 0">${NOPRINT?'':'<button class="go" id="print">Print or save as PDF</button>'}<button id="copy">Copy results</button><span id="cmsg" role="status"></span></div></div>
   ${TITLES.map((t,n)=>`<table class="rep"><thead><tr><th>${n+1}. ${t}</th><th>${pts(n)} / ${secF(n).reduce((a,f)=>a+f.pts,0)}</th></tr></thead><tbody>${secF(n).map(f=>`<tr><td>${esc(f.label)}${f.kind=='price'?': '+MENU[f.c].items[S.pick[f.p][f.c]][0]:''}${S.res[f.id].shown?' (answer shown)':S.res[f.id].first?'':' (fixed after a check)'}${S.w[f.id]?`<i>${esc(S.w[f.id])}</i>`:''}</td><td class="num">${esc(shown(f))}</td></tr>`).join('')}</tbody></table>`).join('')}`;
-  $('print').hidden=/claude/.test(location.hostname);
-  $('print').onclick=()=>window.print();
+  if(!NOPRINT)$('print').onclick=()=>{
+    if(!S.name.trim()){$('name').focus();$('name').scrollIntoView({block:'center'});return say($('nameMsg'),'Type your name first, then go back down and save your PDF.','b')}
+    const old=document.title;document.title=`Dining Out - ${S.name.trim()}`; // becomes the PDF file name
+    addEventListener('afterprint',()=>{document.title=old},{once:true});window.print()};
   $('copy').onclick=()=>{const t=[`Dining out: ${S.name} ${S.period}`,`Score: ${total()}/${MAX} (first check: ${firstPts()}/${MAX})`,`Finished: ${S.done}`,`Checks per section: ${S.n.join(', ')}`,...Object.values(F).map(f=>`${f.label}${f.kind=='price'?' ('+MENU[f.c].items[S.pick[f.p][f.c]][0]+')':''}: ${shown(f)}${S.res[f.id].shown?' (answer shown)':''}${S.w[f.id]?'\n   Work: '+S.w[f.id].trim().replace(/\n/g,'; '):''}`)].join('\n');
     const no=()=>$('cmsg').textContent='Copying is blocked here. Take a screenshot instead.';
     try{navigator.clipboard.writeText(t).then(()=>$('cmsg').textContent='Copied. Paste it where your teacher asked.',no)}catch(e){no()}}}
@@ -305,7 +311,7 @@ function reveal(n){for(const f of secF(n))if(!S.res[f.id]?.ok){const t=truth(f);
 BODY.forEach((_,i)=>{$('go'+i).onclick=()=>check(i);$('rev'+i).onclick=()=>reveal(i)});
 
 /* ---- typing ---- */
-for(const k of ['name','period'])$(k).oninput=e=>{S[k]=e.target.value;save();report()};
+for(const k of ['name','period'])$(k).oninput=e=>{S[k]=e.target.value;say($('nameMsg'),'','');save();report()};
 document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const {p,c,i}=b.dataset,id=`p-${p}-${c}`;if(S.pick[p][c]===+i)return;S.pick[p][c]=+i;
   for(const k of [id,'s-'+p])delete S.res[k];delete S.v[id];save();draw()});
 document.querySelectorAll('[data-f]').forEach(e=>{
