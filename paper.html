@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dining Out paper version</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Shrikhand&display=swap">
+<style>
+@page{size:letter;margin:.5in .6in}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:7.3in;background:#fff;color:#000;font:11.5pt/1.35 Figtree,"Segoe UI",sans-serif}
+.page{height:9.95in;display:flex;flex-direction:column;break-after:page}
+.page:last-child{break-after:auto}
+h1{font:400 30pt/1 Shrikhand,Georgia,serif;margin:0}
+.top{display:flex;justify-content:space-between;align-items:end;gap:.2in}
+.top p{margin:0;font-size:11pt;line-height:1.9;white-space:nowrap}
+h2{font:400 17pt/1.1 Shrikhand,Georgia,serif;margin:.14in 0 .04in;display:flex;justify-content:space-between;align-items:baseline;border-top:2.5pt solid #000;padding-top:.09in}
+h2 em{font:600 10.5pt Figtree,sans-serif}
+h3{font-size:12pt;margin:.09in 0 .02in}
+p{margin:.04in 0}
+.rule{border:2pt solid #000;padding:.07in .13in;margin:.1in 0 0}
+.cat h3{border:1pt solid #000;background:#e4e4e4;padding:.02in .1in;margin:.07in 0 0}
+.items{display:grid;grid-template-columns:1fr 1fr;column-gap:.35in}
+.items div{display:flex;justify-content:space-between;border-bottom:.75pt solid #888;padding:.025in .05in}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.3in}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:.06in .18in}
+table{width:100%;border-collapse:collapse;margin-top:.07in}
+caption{font-weight:700;font-size:12.5pt;text-align:left;padding-bottom:.02in}
+th,td{border:1pt solid #000;padding:.02in .08in;text-align:left}
+th{background:#e4e4e4}
+td{height:.42in;vertical-align:top}
+th:last-child,td:last-child{width:1.15in}
+.s td{font-weight:700;border-top:2.5pt solid #000;vertical-align:middle}
+small{font-size:9pt;color:#444}
+.box{border:1.5pt solid #000;padding:.04in .1in .1in;display:flex;flex-direction:column;justify-content:space-between}
+.box p{display:flex;gap:.08in;align-items:end;margin:0}
+.box i,.fill{flex:1;border-bottom:1pt solid #000;height:.3in}
+.row{display:flex;gap:.1in;align-items:end;margin:.06in 0}
+.opt{display:flex;gap:.35in;margin:.05in 0 0;font-weight:600}
+.opt span::before{content:"";display:inline-block;width:.15in;height:.15in;border:1.25pt solid #000;margin-right:.08in;vertical-align:-.02in}
+footer{margin-top:auto;padding-top:.08in;display:flex;justify-content:space-between;font-size:10pt}
+@media screen{body{padding:16px}}
+</style></head><body>
+<div class="page">
+<div class="top"><h1>Dining Out</h1><p>Name ____________________________<br>Class or period ___________ Date __________</p></div>
+<p>You and a friend are going out to eat. Order for each of you, work out each bill, then see what happens when you put it all on one check.</p>
+<p class="rule"><b>How to write your answers.</b> Every money answer needs a <b>$ in front</b> and <b>two digits after the decimal point</b>, like <b>$8.50</b>. Round to the <b>nearest penny</b>. An answer that is missing the $, does not have two decimal digits, or is not rounded correctly will not earn full credit.</p>
+<h2><span>1. Place your orders</span><em>10 points</em></h2>
+<p>Pick one appetizer, one entree and one dessert for each person. Write each item and its price on that person's bill. Check your prices against the menu, then add up the subtotal.</p>
+<div class="cat"><h3>Appetizers</h3><div class="items"><div><span>Onion Rings</span><b>$10.45</b></div><div><span>Chicken Tenders</span><b>$12.95</b></div><div><span>House Salad</span><b>$8.75</b></div><div><span>Soup of the Day</span><b>$6.95</b></div></div></div><div class="cat"><h3>Entrees</h3><div class="items"><div><span>Bacon Cheeseburger</span><b>$16.95</b></div><div><span>Turkey Club with Bacon</span><b>$15.45</b></div><div><span>Crispy Chicken Sandwich</span><b>$16.25</b></div><div><span>Caesar Chicken Wrap</span><b>$14.95</b></div><div><span>Baked Mac and Cheese</span><b>$17.55</b></div><div><span>Cheese Ravioli</span><b>$19.35</b></div><div><span>Grilled Cajun Salmon</span><b>$24.95</b></div><div><span>New York Strip Steak</span><b>$29.75</b></div></div></div><div class="cat"><h3>Desserts</h3><div class="items"><div><span>Oreo Cookie Sundae</span><b>$8.95</b></div><div><span>Apple Caramel Pie</span><b>$8.45</b></div><div><span>Turtle Brownie</span><b>$9.25</b></div><div><span>Strawberry Milkshake</span><b>$7.65</b></div></div></div>
+<div class="two" style="margin-top:.06in"><table><caption>Your bill</caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td><small>Appetizer</small></td><td></td></tr><tr><td><small>Entree</small></td><td></td></tr><tr><td><small>Dessert</small></td><td></td></tr><tr class="s"><td>Subtotal</td><td></td></tr></tbody></table><table><caption>Your friend's bill</caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td><small>Appetizer</small></td><td></td></tr><tr><td><small>Entree</small></td><td></td></tr><tr><td><small>Dessert</small></td><td></td></tr><tr class="s"><td>Subtotal</td><td></td></tr></tbody></table></div>
+<footer><span></span><span>Page 1 of 3</span></footer></div>
+<div class="page">
+<h2><span>2. Tax, tip and total for each bill</span><em>12 points</em></h2>
+<p>You and your friend are paying separately. Work out what each of you owes.</p>
+<h3>Part A: meals tax</h3><p>The meals tax rate is 8.5%. Calculate the meals tax on each bill. Round to the nearest penny.</p>
+<div class="two"><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Your meals tax:</b><i></i></p></div><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Friend's meals tax:</b><i></i></p></div></div>
+<h3>Part B: tip</h3><p>You each leave a tip that is 20% of the pre-tax amount. Calculate each tip. Round to the nearest penny.</p>
+<div class="two"><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Your tip:</b><i></i></p></div><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Friend's tip:</b><i></i></p></div></div>
+<h3>Part C: total</h3><p>Calculate the total cost for each of you, including the tax and the tip.</p>
+<div class="two"><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Your total:</b><i></i></p></div><div class="box" style="height:2.05in"><small>Show your work</small><p><b>Friend's total:</b><i></i></p></div></div>
+<footer><span>Name ______________________________</span><span>Page 2 of 3</span></footer></div>
+<div class="page">
+<h2><span>3. The combined bill</span><em>8 points</em></h2>
+<div class="two" style="grid-template-columns:2.4in 1fr"><p>Now suppose you pay together. Put all six items on one bill. Check your prices against the menu, then find the combined subtotal.</p><table><caption>Combined bill</caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td><small>Your appetizer</small></td><td></td></tr><tr><td><small>Your entree</small></td><td></td></tr><tr><td><small>Your dessert</small></td><td></td></tr><tr><td><small>Friend's appetizer</small></td><td></td></tr><tr><td><small>Friend's entree</small></td><td></td></tr><tr><td><small>Friend's dessert</small></td><td></td></tr><tr class="s"><td>Subtotal</td><td></td></tr></tbody></table></div>
+<h2><span>4. Tax, tip and total together</span><em>6 points</em></h2>
+<div class="three"><p><b>Part A.</b> Calculate the 8.5% meals tax on the combined bill.</p><p><b>Part B.</b> Calculate a tip that is 20% of the pre-tax amount.</p><p><b>Part C.</b> Calculate the total, including the tax and the tip.</p><div class="box" style="height:1.9in"><small>Show your work</small><p><b>Tax:</b><i></i></p></div><div class="box" style="height:1.9in"><small>Show your work</small><p><b>Tip:</b><i></i></p></div><div class="box" style="height:1.9in"><small>Show your work</small><p><b>Total:</b><i></i></p></div></div>
+<h2><span>5. Compare</span><em>4 points</em></h2>
+<p>Does it cost more to pay separately or together? Use your own numbers to find out.</p>
+<div class="row"><b>Add your total and your friend's total from section 2:</b><span class="fill"></span></div>
+<p style="margin-top:.1in"><b>Compared with the combined total, that amount is</b> (check one):</p>
+<p class="opt"><span>exactly the same</span><span>a little more</span><span>a little less</span></p>
+<div class="row"><b>How far apart are they? Write $0.00 if they match.</b><span class="fill"></span></div>
+<footer><span>Name ______________________________</span><span>Page 3 of 3</span></footer></div>
+</body></html>
