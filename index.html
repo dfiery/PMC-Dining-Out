@@ -37,7 +37,7 @@ nav a.now{color:var(--ink);border-color:var(--teal)}nav a.done{color:var(--ok);b
 section{padding:32px 0 36px;border-bottom:2px solid var(--line)}
 section.locked{opacity:.75;padding-block:22px}section.locked .body{display:none}
 .lock{color:var(--soft)}section:not(.locked) .lock{display:none}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:0 32px;margin:18px 0 28px}
+.menu{margin:18px 0 28px}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:0 32px}
 .cat h3,.tick h3{background:var(--teal);color:var(--tealink);padding:9px 12px}
 .cat{margin-bottom:16px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}
@@ -50,8 +50,8 @@ section.locked{opacity:.75;padding-block:22px}section.locked .body{display:none}
 .line{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:2px 10px;align-items:center;padding:7px 12px}
 .line.sub{border-top:2px solid var(--ink);margin-top:6px;padding-top:12px;font-weight:700}
 .line small,.empty{color:var(--soft)}.line small{display:block;font-size:14px;line-height:1.2;font-weight:400}
-.money{position:relative;display:block}.money::before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft)}
-.money input{width:100%;padding-left:25px;font-variant-numeric:tabular-nums}
+.money{display:block}
+.money input{width:100%;font-variant-numeric:tabular-nums}
 input.good{border-color:var(--ok)}input.bad,select.bad{border-color:var(--red);background:var(--redbg)}select.good{border-color:var(--ok)}
 .msg{grid-column:1/-1;font-size:15px;line-height:1.4;font-weight:400}.msg:empty{display:none}
 .msg.g{color:var(--ok);font-weight:600}.msg.b{color:var(--red)}
@@ -156,6 +156,13 @@ const truth=f=>({price:()=>price(f.c,S.pick[f.p][f.c]),sub:()=>sub(f.p),tax:()=>
 
 /* ---- reading and diagnosing answers ---- */
 const read=s=>{s=String(s||'').replace(/[$,\s]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+/* money must be typed as $12.50: returns what to fix, or '' */
+const form=raw=>{const s=String(raw||'').replace(/[,\s]/g,'');if(!s||/^\$\d*\.\d\d$/.test(s))return '';
+  if(isNaN(read(s))||/.\$/.test(s))return 'Write it as a dollar amount with the $ in front, like $12.50.';
+  const d=(s.split('.')[1]||'').length,m=[];
+  if(s[0]!='$')m.push('put a $ in front');
+  if(d>2)m.push('round to the nearest penny (two digits after the decimal point)');else if(d<2)m.push('show the cents with two digits after the decimal point');
+  const t=m.join(' and ');return t[0].toUpperCase()+t.slice(1)+'.'};
 const near=(a,b,t=1.01)=>Math.abs(a-b)<=t;
 const digits=c=>String(Math.round(c)), sorted=s=>[...s].sort().join('');
 function typo(x,t){ // x, t in cents
@@ -166,7 +173,7 @@ function typo(x,t){ // x, t in cents
   if(Math.abs(a.length-b.length)==1){const [s,l]=a.length<b.length?[a,b]:[b,a];if([...l].some((_,i)=>l.slice(0,i)+l.slice(i+1)==s))return a.length<b.length?'Typo check: a digit is missing.':'Typo check: there is an extra digit.'}
   return ''}
 function why(f,raw){
-  const n=read(raw); if(isNaN(n))return 'Type a dollar amount using numbers only, like 12.50.';
+  const n=read(raw); if(isNaN(n))return 'Type a dollar amount like $12.50.';
   const x=n*100,t=truth(f),p=f.p;
   if(f.kind=='price'){
     for(const c of C)for(const i of MENU[c].items)if(near(x,cents(i[1]),.01))return `That is the menu price of a different item. Did you read the row for ${MENU[f.c].items[S.pick[p][f.c]][0]}?`;
@@ -178,7 +185,7 @@ function why(f,raw){
     if(vals.some(v=>near(x,t-v,.5)))return 'It looks like one item was left out when you added.';
     if(vals.some(v=>near(x,t+v,.5)))return 'It looks like one item was added twice.';
     return typo(x,t)||`Your prices are right, but the sum is not. Add all ${vals.length} prices again.`}
-  if(t>0&&Math.abs(x-Math.round(x))>1e-6&&near(x,t,.51))return 'You are right there. Now round to the nearest cent (two decimal places).';
+  if(t>0&&Math.abs(x-Math.round(x))>1e-6&&near(x,t,.51))return 'You are right there. Now round to the nearest penny (two decimal places).';
   if(hasWork(f)){
     const s=sub(p),other=P.includes(p)?(p=='me'?'fr':'me'):null, r=f.kind=='tax'?TAX:TIP;
     if(other&&near(x,truth({...f,p:other}),.5))return "That answer belongs on the other person's bill.";
@@ -188,7 +195,7 @@ function why(f,raw){
       if(near(x,s*other2/100))return f.kind=='tax'?`That is ${TIP}%, the tip rate. The meals tax rate is ${TAX}%.`:`That is ${TAX}%, the tax rate. The tip is ${TIP}%.`;
       if(near(x,s+real))return `That is the subtotal plus the ${f.kind}. This box is only for the ${f.kind}.`;
       if(f.kind=='tip'&&near(x,(s+tax(p))*TIP/100))return 'You found the tip after adding tax. Use the pre-tax amount, which is the subtotal.';
-      if(near(x,t))return 'You are one cent off. Look at the third decimal place: 5 or more rounds up.';
+      if(near(x,t))return 'You are one penny off. Look at the third decimal place: 5 or more rounds up.';
       return typo(x,t)||`Start with the subtotal and multiply by ${r}% written as a decimal.`}
     if(near(x,s+tax(p),.5))return 'You left out the tip.';
     if(near(x,s+tip(p),.5))return 'You left out the tax.';
@@ -219,7 +226,7 @@ function calc(str){
 const nice=s=>s.replace(/\s*\*\s*/g,' × ').replace(/(\d|\))\s*x\s*(?=[\d.(])/gi,'$1 × ').replace(/\s*\/\s*/g,' ÷ ');
 
 /* ---- page building ---- */
-const money=(id,label)=>`<span class="money"><input id="${id}" data-f inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="${esc(label)}" aria-describedby="m-${id}"></span>`;
+const money=(id,label)=>`<span class="money"><input id="${id}" data-f autocomplete="off" placeholder="$0.00" aria-label="${esc(label)}" aria-describedby="m-${id}"></span>`;
 const msg=id=>`<div class="msg" id="m-${id}"></div>`;
 const line=(id,p,c)=>`<div class="line"><span id="i-${id}"></span>${money(id,F[id].label+' price')}${msg(id)}</div>`;
 const work=(id)=>`<div class="calc1"><label for="w-${id}">${F[id].label}: show your work</label><textarea id="w-${id}" data-w="${id}" placeholder="Type it here, or use Add to my work on the calculator" spellcheck="false"></textarea><div class="msg" id="n-${id}"></div><div class="ans"><b>${F[id].label}</b>${money(id,F[id].label)}${msg(id)}</div></div>`;
@@ -229,18 +236,18 @@ const HELP={
  tip:`Example with a $${fmt(EX)} subtotal: ${TIP}% ÷ 100 = ${+(TIP/100).toFixed(4)}. Then ${fmt(EX)} × ${+(TIP/100).toFixed(4)} = $${fmt(ep)}. Leave the tax out of this step.`,
  tot:`Example: ${fmt(EX)} + ${fmt(et)} + ${fmt(ep)} = $${fmt(EX+et+ep)}. That is subtotal + tax + tip.`};
 const part=(n,k,text,ps)=>`<div class="part"><h3>${n}</h3><p>${text}</p><details><summary>Show me an example</summary><p>${HELP[k]}</p></details><div class="two">${ps.map(p=>work(`${k}-${p}`)).join('')}</div></div>`;
-const parts=(ps,many)=>part('Part A: meals tax','tax',`The meals tax rate is ${TAX}%. Calculate the meals tax ${many?'on each bill':'on the combined bill'}. Round to the nearest cent.`,ps)
- +part('Part B: tip','tip',`${many?'You each leave':'You leave'} a tip that is ${TIP}% of the pre-tax amount. Calculate ${many?'each tip':'the tip'}.`,ps)
+const parts=(ps,many)=>part('Part A: meals tax','tax',`The meals tax rate is ${TAX}%. Calculate the meals tax ${many?'on each bill':'on the combined bill'}. Round to the nearest penny.`,ps)
+ +part('Part B: tip','tip',`${many?'You each leave':'You leave'} a tip that is ${TIP}% of the pre-tax amount. Calculate ${many?'each tip':'the tip'}. Round to the nearest penny.`,ps)
  +part('Part C: total','tot',`Calculate the total cost ${many?'for each of you':'of the meal'}, including the tax and the tip.`,ps);
 const facts=n=>`<ul class="facts" id="facts${n}"></ul>`;
-const cat=c=>`<div class="cat"><h3>${MENU[c].name}</h3>${MENU[c].items.map((it,i)=>`<div class="row"><span>${it[0]}</span><b>$${it[1].toFixed(2)}</b><span class="pick">${P.map(p=>`<button data-p="${p}" data-c="${c}" data-i="${i}" aria-pressed="false" aria-label="${it[0]} for ${p=='me'?'me':'my friend'}">${p=='me'?'Me':'Friend'}</button>`).join('')}</span></div>`).join('')}</div>`;
+const cat=c=>`<div class="cat"><h3>${MENU[c].name}</h3><div class="items">${MENU[c].items.map((it,i)=>`<div class="row"><span>${it[0]}</span><b>$${it[1].toFixed(2)}</b><span class="pick">${P.map(p=>`<button data-p="${p}" data-c="${c}" data-i="${i}" aria-pressed="false" aria-label="${it[0]} for ${p=='me'?'me':'my friend'}">${p=='me'?'Me':'Friend'}</button>`).join('')}</span></div>`).join('')}</div></div>`;
 const BODY=[
- `<p>Pick one appetizer, one entree and one dessert for each person. Then copy each price from the menu onto that person's bill and add up the subtotal.</p><div class="menu"><div>${cat('a')}${cat('d')}</div><div>${cat('e')}</div></div>
+ `<p>Pick one appetizer, one entree and one dessert for each person. Then copy each price from the menu onto that person's bill and add up the subtotal.</p><p><b>Write every money answer with a $ in front and two decimal places, like $8.50.</b></p><div class="menu">${C.map(cat).join('')}</div>
  <div class="two">${P.map(p=>`<div class="tick"><h3>${p=='me'?'Your bill':"Your friend's bill"}</h3>${C.map(c=>line(`p-${p}-${c}`)).join('')}<div class="line sub"><span>Subtotal</span>${money('s-'+p,F['s-'+p].label)}${msg('s-'+p)}</div></div>`).join('')}</div>`,
  `<p>You and your friend are paying separately. Work out what each of you owes.</p>${facts(1)}${parts(P,true)}`,
  `<p>Now suppose you pay together. All six items go on one bill. Fill in the prices from the menu and find the combined subtotal.</p><div class="two"><div class="tick" style="grid-column:1/-1;max-width:600px"><h3>Combined bill</h3>${P.map(p=>C.map(c=>line(`c-${p}-${c}`)).join('')).join('')}<div class="line sub"><span>Subtotal</span>${money('s-c','Combined subtotal')}${msg('s-c')}</div></div></div>`,
  `<p>Work out the tax, tip and total for the combined bill.</p>${facts(3)}${parts(['c'],false)}`,
- `<p>Does it cost more to pay separately or together? Use your own numbers to find out.</p>${facts(4)}<div class="calc1" style="margin-top:18px;max-width:640px"><div class="ans"><b>Add your total and your friend's total</b>${money('sum',F.sum.label)}${msg('sum')}</div><div class="f" style="margin-top:16px"><label for="cmp">Compared with the combined total, that amount is</label><select id="cmp" data-f><option value="">Choose one</option>${Object.entries(CMP).map(([k,v])=>`<option value="${k}">${v} the combined total</option>`).join('')}</select>${msg('cmp')}</div><div class="ans"><b>How far apart are they? Enter 0 if they match.</b>${money('diff',F.diff.label)}${msg('diff')}</div></div><p id="explain" class="sum g" style="margin-top:16px"></p>`];
+ `<p>Does it cost more to pay separately or together? Use your own numbers to find out.</p>${facts(4)}<div class="calc1" style="margin-top:18px;max-width:640px"><div class="ans"><b>Add your total and your friend's total</b>${money('sum',F.sum.label)}${msg('sum')}</div><div class="f" style="margin-top:16px"><label for="cmp">Compared with the combined total, that amount is</label><select id="cmp" data-f><option value="">Choose one</option>${Object.entries(CMP).map(([k,v])=>`<option value="${k}">${v} the combined total</option>`).join('')}</select>${msg('cmp')}</div><div class="ans"><b>How far apart are they? Enter $0.00 if they match.</b>${money('diff',F.diff.label)}${msg('diff')}</div></div><p id="explain" class="sum g" style="margin-top:16px"></p>`];
 $('nav').innerHTML=NAV.map((t,i)=>`<a href="#sec${i+1}" data-n="${i+1}" aria-label="Section ${i+1}: ${t}">${i+1}. ${t}</a>`).join('');
 $('secs').innerHTML=BODY.map((b,i)=>`<section id="sec${i+1}"><h2>${i+1}. ${TITLES[i]}</h2><p class="lock">Finish section ${i} to open this one.</p><div class="body">${b}<div class="act"><button class="go" id="go${i}">Check section ${i+1}</button><button id="rev${i}" hidden>Show the answers and move on (no points for those)</button><p class="sum" id="sum${i}" role="status"></p></div></div></section>`).join('');
 $('pmenu').innerHTML=C.map(c=>`<h3>${MENU[c].name}</h3>${MENU[c].items.map(i=>`<div><span>${i[0]}</span><b class="num">$${i[1].toFixed(2)}</b></div>`).join('')}`).join('');
@@ -272,7 +279,7 @@ function draw(){
   aim();report()}
 const pts=n=>secF(n).reduce((t,f)=>t+(S.res[f.id]?.ok&&!S.res[f.id].shown?f.pts:0),0);
 const total=()=>[0,1,2,3,4].reduce((t,n)=>t+pts(n),0), firstPts=()=>Object.values(F).reduce((t,f)=>t+(S.res[f.id]?.first?f.pts:0),0);
-const shown=(f)=>f.kind=='cmp'?(CMP[S.v.cmp]||'').replace(/ (as|than)$/,''):'$'+(S.v[f.id]||'');
+const shown=(f)=>f.kind=='cmp'?(CMP[S.v.cmp]||'').replace(/ (as|than)$/,''):S.v[f.id]||'';
 function report(){const r=$('report');r.hidden=S.sec<5;if(S.sec<5)return;
   r.innerHTML=`<h2>Your results</h2><p><b>${esc(S.name||'No name entered')}</b>${S.period?', '+esc(S.period):''}<br>Finished ${esc(S.done)}</p><div class="score">${total()} / ${MAX}</div><p>${firstPts()} of ${MAX} points were right on the first check. Checks used in each section: ${S.n.join(', ')}.</p>
   <div class="turnin noprint"><h3>You are not done yet: turn in your work</h3>${NOPRINT?`<p>This preview link cannot make a PDF. Take a screenshot of your results, attach it to the assignment in Google Classroom, and click <b>Turn in</b>.</p>`:`<ol><li>Click <b>Print or save as PDF</b> below.</li><li>In the print window, set the destination to <b>Save as PDF</b>, then click <b>Save</b>.</li><li>Open this assignment in Google Classroom. Under <b>Your work</b>, click <b>Add or create</b>, then <b>File</b>, and choose your PDF.</li><li>Click <b>Turn in</b> to submit it.</li></ol>`}
@@ -294,6 +301,8 @@ function check(n){
   if(n==0&&P.some(p=>C.some(c=>S.pick[p][c]==null)))return say(out,'Pick an appetizer, an entree and a dessert for both people first.','b');
   const left=fs.filter(f=>!String(S.v[f.id]||'').trim());
   if(left.length){say(out,`${left.length} ${left.length==1?'box is':'boxes are'} still empty. Fill ${left.length==1?'it':'them'} in, then check. This did not count as a check.`,'b');$(left[0].id).focus();return}
+  const messy=fs.filter(f=>f.kind!='cmp'&&form(S.v[f.id]));
+  if(messy.length){messy.forEach(f=>say($('m-'+f.id),form(S.v[f.id]),'b'));say(out,`Write every money answer with a $ and two decimal places, like $8.50. ${messy.length} ${messy.length==1?'box needs':'boxes need'} fixing. This did not count as a check.`,'b');$(messy[0].id).focus();return}
   const lazy=fs.filter(f=>hasWork(f)&&!/\d.*[+\-−–×x*÷/].*\d/i.test(S.w[f.id]||''));
   if(lazy.length){lazy.forEach(f=>say($('n-'+f.id),'Write the calculation you did, like 50.00 × 0.10 = 5.00.','b'));say(out,'Show your work in every box, then check. This did not count as a check.','b');$('w-'+lazy[0].id).focus();return}
   S.n[n]++;
@@ -307,7 +316,7 @@ function check(n){
     say(out,`${fs.length-bad.length} of ${fs.length} correct. ${ty?`${ty} ${ty==1?'price does':'prices do'} not match the menu. `:''}Read the red notes, fix those, and check again.`,'b');$(bad[0].id).focus()}
   lines.forEach(f=>note(f.id))}
 function note(id){const l=badLine(S.w[id]);say($('n-'+id),l?`Look at this line, the two sides are not equal: ${l}`:'',l?'b':'')}
-function reveal(n){for(const f of secF(n))if(!S.res[f.id]?.ok){const t=truth(f);S.v[f.id]=f.kind=='cmp'?t:fmt(t);S.res[f.id]={ok:true,shown:true,first:false}}advance(n)}
+function reveal(n){for(const f of secF(n))if(!S.res[f.id]?.ok){const t=truth(f);S.v[f.id]=f.kind=='cmp'?t:'$'+fmt(t);S.res[f.id]={ok:true,shown:true,first:false}}advance(n)}
 BODY.forEach((_,i)=>{$('go'+i).onclick=()=>check(i);$('rev'+i).onclick=()=>reveal(i)});
 
 /* ---- typing ---- */
@@ -316,7 +325,7 @@ document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const {p,c,i
   for(const k of [id,'s-'+p])delete S.res[k];delete S.v[id];save();draw()});
 document.querySelectorAll('[data-f]').forEach(e=>{
   e.addEventListener('input',()=>{S.v[e.id]=e.value;delete S.res[e.id];mark(e.id);save()});
-  if(e.tagName=='INPUT')e.addEventListener('blur',()=>{const n=read(e.value);if(!isNaN(n)&&Math.abs(n*100-Math.round(n*100))<1e-6){e.value=n.toFixed(2);S.v[e.id]=e.value;save()}})});
+  if(e.tagName=='INPUT')e.addEventListener('blur',()=>{if(!S.res[e.id])say($('m-'+e.id),form(e.value),'b')})});
 document.querySelectorAll('[data-w]').forEach(e=>{
   e.addEventListener('focus',()=>{target=e.dataset.w;aim()});
   e.addEventListener('input',()=>{S.w[e.dataset.w]=e.value;say($('n-'+e.dataset.w),'','');save()});
@@ -352,7 +361,9 @@ $('fcalc').onclick=()=>pop('calc');$('fmenu').onclick=()=>pop('menu');$('px').on
 
 /* ---- start: restore saved work ---- */
 function start(d){let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(s?.pick)S={...blank(),...s};draw()}
+  if(s?.pick)S={...blank(),...s};
+  for(const id in S.res)if(S.res[id].ok&&id!='cmp'&&form(S.v[id]))S.v[id]='$'+read(S.v[id]).toFixed(2); // work saved before the $ was required
+draw()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
